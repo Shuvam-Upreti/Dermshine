@@ -1,0 +1,17 @@
+{
+  "name": "Derm Shine Pharmaceuticals Pvt. Ltd.",
+  "short_name": "Derm Shine",
+  "description": "Innovation, quality, trust and better healthcare — pharmaceutical, dermaceutical, dermatology, skincare, haircare and wellness products across Nepal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b7bd8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

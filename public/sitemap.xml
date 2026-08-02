@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Replace https://dermshine-ad752.web.app with your custom domain before
+  a final deployment if you add one.
+  Dynamic routes (products/announcements) are fetched from Firestore and
+  indexable — see README for optional pre-rendering.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://dermshine-ad752.web.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://dermshine-ad752.web.app/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dermshine-ad752.web.app/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://dermshine-ad752.web.app/announcements</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://dermshine-ad752.web.app/contact</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>
+</urlset>

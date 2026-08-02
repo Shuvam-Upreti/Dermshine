@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Admin check: a signed-in user whose UID is listed in the
+    // settings/site document's `admins` array.
+    // Bootstrap: after creating your first admin user in Firebase Auth,
+    // either run `npm run seed` or add the UID manually in the console
+    // (Firestore -> settings/site -> admins array).
+    // ------------------------------------------------------------------
+    function isAdmin() {
+      let settings = get(/databases/$(database)/documents/settings/site).data;
+      return request.auth != null
+        && settings != null
+        && settings.admins is list
+        && request.auth.uid in settings.admins;
+    }
+
+    // Public content — anyone may read, only admins may write.
+    match /heroSlides/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /products/{id}       { allow read: if true; allow write: if isAdmin(); }
+    match /categories/{id}     { allow read: if true; allow write: if isAdmin(); }
+    match /announcements/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /about/{id}          { allow read: if true; allow write: if isAdmin(); }
+    match /testimonials/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /certificates/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /clients/{id}        { allow read: if true; allow write: if isAdmin(); }
+    match /gallery/{id}        { allow read: if true; allow write: if isAdmin(); }
+    match /contact/{id}        { allow read: if true; allow write: if isAdmin(); }
+
+    // Settings include branding + the admin UID list.
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Contact form inquiries — anyone may submit, only admins may read/modify.
+    match /inquiries/{id} {
+      allow create: if request.auth == null || isAdmin();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Newsletter subscribers — anyone may subscribe, only admins may read/modify.
+    match /newsletterSubscribers/{id} {
+      allow create: if request.auth == null || isAdmin();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Media library records for uploaded assets.
+    match /media/{id} { allow read: if true; allow write: if isAdmin(); }
+  }
+}
