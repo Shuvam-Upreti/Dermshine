@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/lib/cn";
+import { logError } from "@/lib/logger";
 
 type Draft = {
   heading: string;
@@ -119,7 +120,7 @@ export function HeroSlidersAdminPage() {
       }
       reset();
     } catch (err) {
-      console.error(err);
+      logError("Failed to save hero slide", err);
       toast("Failed to save slide", "error");
     } finally {
       setSaving(false);
@@ -133,7 +134,7 @@ export function HeroSlidersAdminPage() {
       await heroSlideService.remove(deleteTarget.id);
       toast("Slide deleted", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete hero slide", err);
       toast("Failed to delete slide", "error");
     } finally {
       setDeleting(false);

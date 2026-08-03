@@ -25,7 +25,7 @@ const SORTS: { value: SortKey; label: string }[] = [
 export function ProductsPage() {
   const { data: products, status } = useCollection<Product>(FIREBASE_COLLECTIONS.products);
   const { data: categories } = useCollection<Category>(FIREBASE_COLLECTIONS.categories);
-  const { brandName } = useSettings();
+  const { brandName, sections, pageBanners } = useSettings();
 
   const [params, setParams] = useSearchParams();
   const activeCategory = params.get("category") || "all";
@@ -83,7 +83,7 @@ export function ProductsPage() {
 
   return (
     <>
-      <PageHero title="Our Products" subtitle="Medicines, skincare and healthcare solutions engineered with science and care." breadcrumb={[{ label: "Products" }]} />
+      <PageHero title={sections["pages.products"].title} subtitle={sections["pages.products"].description} breadcrumb={[{ label: "Products" }]} media={pageBanners["products"]} />
 
       <section className="py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

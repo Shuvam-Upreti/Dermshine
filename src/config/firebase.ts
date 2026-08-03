@@ -3,6 +3,7 @@ import { getFirestore, enableMultiTabIndexedDbPersistence, type Firestore } from
 import { getAuth, type Auth } from "firebase/auth";
 
 import { isConfigured } from "@/config/env";
+import { logWarn } from "@/lib/logger";
 
 export const firebaseApp: FirebaseApp | undefined = isConfigured
   ? initializeApp({
@@ -22,7 +23,7 @@ export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
 // Data is cached locally and synced when the connection returns.
 if (firestore && !getApps().length) {
   enableMultiTabIndexedDbPersistence(firestore).catch((err) => {
-    if (err.code !== "already-exists") console.warn("[firestore] persistence failed", err);
+    if (err.code !== "already-exists") logWarn("Firestore offline persistence failed", err);
   });
 }
 
@@ -38,13 +39,16 @@ export const FIREBASE_COLLECTIONS = {
   clients: "clients",
   gallery: "gallery",
   contact: "contact",
+  home: "home",
   inquiries: "inquiries",
   newsletterSubscribers: "newsletterSubscribers",
   media: "media",
+  logs: "logs",
 } as const;
 
 export const DOC_IDS = {
   settings: "site",
   about: "content",
   contact: "info",
+  home: "content",
 } as const;

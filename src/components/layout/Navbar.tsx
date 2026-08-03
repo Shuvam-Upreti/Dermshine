@@ -24,7 +24,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme();
-  const { settings, brandName } = useSettings();
+  const { settings, brandName, topBarText } = useSettings();
   const isDesktop = useIsDesktop();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -65,7 +65,7 @@ export function Navbar() {
         <div className="hidden border-b border-slate-100/60 transition-colors lg:block dark:border-slate-800/60">
           <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Trusted by 4,000+ pharmacies across Nepal
+              {topBarText}
             </p>
             <div className="flex items-center gap-5 text-xs font-medium text-slate-500 dark:text-slate-400">
               {settings?.contact?.phone && (

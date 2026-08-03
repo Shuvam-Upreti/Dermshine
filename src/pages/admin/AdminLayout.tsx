@@ -1,8 +1,8 @@
 import { Outlet, NavLink, Link } from "react-router-dom";
 import {
   LayoutDashboard, Package, FolderTree, Megaphone, Images, Info, PanelsTopLeft,
-  Contact as ContactIcon, Settings, Image as ImageIcon, Mail, Users, LogOut,
-  Sun, Moon, Menu, X, ExternalLink,
+  Home as HomeIcon, Contact as ContactIcon, Settings, Image as ImageIcon, Mail, Users, LogOut,
+  Sun, Moon, Menu, X, ExternalLink, ScrollText,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -33,6 +33,7 @@ const NAV_GROUPS = [
     label: "Website",
     items: [
       { to: "/admin/hero-sliders", label: "Hero Slider", icon: Images },
+      { to: "/admin/home", label: "Home Page", icon: HomeIcon },
       { to: "/admin/about", label: "About", icon: Info },
       { to: "/admin/content", label: "Content", icon: PanelsTopLeft },
       { to: "/admin/media", label: "Media Library", icon: ImageIcon },
@@ -45,6 +46,7 @@ const NAV_GROUPS = [
       { to: "/admin/inquiries", label: "Inquiries", icon: Mail },
       { to: "/admin/subscribers", label: "Subscribers", icon: Users },
       { to: "/admin/settings", label: "Settings", icon: Settings },
+      { to: "/admin/logs", label: "Logs", icon: ScrollText },
     ],
   },
 ];

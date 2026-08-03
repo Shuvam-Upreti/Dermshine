@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import { logError } from "@/lib/logger";
 
 type Props = { children: ReactNode; fallback?: ReactNode };
 type State = { hasError: boolean };
@@ -12,7 +13,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("[ErrorBoundary]", error, info.componentStack);
+    logError("React component error", error, { componentStack: info.componentStack });
   }
 
   render() {

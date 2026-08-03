@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft, Download, Share2, Printer, Play, CheckCircle2, AlertTriangle,
-  ChevronRight, ShieldCheck, FlaskConical, Clock,
+  ChevronRight, FlaskConical,
 } from "lucide-react";
 import { useCollection } from "@/hooks/useFirestore";
 import { FIREBASE_COLLECTIONS } from "@/config/firebase";
@@ -16,6 +16,9 @@ import { PageLoader } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useSeo } from "@/hooks/useSeo";
 import { useToast } from "@/context/ToastContext";
+import { useSettings } from "@/context/SettingsContext";
+import { formatPrice } from "@/lib/format";
+import { highlightIcon } from "@/lib/highlights";
 import { cn } from "@/lib/cn";
 
 function FeatureList({ icon: Icon, title, items, tone }: { icon: typeof CheckCircle2; title: string; items: string[]; tone: "green" | "red" | "slate" | "primary" }) {
@@ -41,6 +44,7 @@ function FeatureList({ icon: Icon, title, items, tone }: { icon: typeof CheckCir
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { toast } = useToast();
+  const { currency, productHighlights } = useSettings();
   const { data: products, status } = useCollection<Product>(FIREBASE_COLLECTIONS.products);
   const { data: categories } = useCollection<Category>(FIREBASE_COLLECTIONS.categories);
 
@@ -65,6 +69,9 @@ export function ProductDetailPage() {
           image: product.mainImage?.url,
           category: product.categoryName,
           brand: { "@type": "Brand", name: product.categoryName ?? "" },
+          ...(product.price
+            ? { offers: { "@type": "Offer", price: product.price, priceCurrency: currency.code, availability: "https://schema.org/InStock" } }
+            : {}),
         }
       : undefined,
   });
@@ -114,7 +121,7 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <div className="bg-gradient-to-b from-slate-50 to-white pt-24 dark:from-slate-900 dark:to-slate-950">
+      <div className="bg-gradient-to-b from-slate-50 to-white pt-28 lg:pt-36 dark:from-slate-900 dark:to-slate-950">
         <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Breadcrumb
@@ -191,6 +198,15 @@ export function ProductDetailPage() {
               </h1>
               <p className="mt-4 text-base leading-relaxed text-slate-500 dark:text-slate-400">{product.shortDescription}</p>
 
+              {product.price ? (
+                <div className="mt-6 flex flex-wrap items-baseline gap-2">
+                  <span className="font-display text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    {formatPrice(product.price, currency.symbol)}
+                  </span>
+                  <span className="text-sm font-semibold uppercase tracking-wide text-slate-400">{currency.code}</span>
+                </div>
+              ) : null}
+
               <div className="mt-6 flex flex-wrap gap-3">
                 {product.brochure?.url && (
                   <a
@@ -209,17 +225,16 @@ export function ProductDetailPage() {
               </div>
 
               <div className="mt-8 grid grid-cols-3 gap-4">
-                {[
-                  { icon: ShieldCheck, label: "GMP certified", sub: "WHO-GMP" },
-                  { icon: FlaskConical, label: "Tested", sub: "Dermatologically" },
-                  { icon: Clock, label: "Shelf life", sub: "24 months" },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
-                    <s.icon className="mx-auto h-5 w-5 text-primary-500" />
-                    <p className="mt-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">{s.label}</p>
-                    <p className="text-xs text-slate-400">{s.sub}</p>
-                  </div>
-                ))}
+                {productHighlights.map((s) => {
+                  const Icon = highlightIcon(s.icon);
+                  return (
+                    <div key={`${s.label}-${s.sub}`} className="rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
+                      <Icon className="mx-auto h-5 w-5 text-primary-500" />
+                      <p className="mt-1.5 text-sm font-bold text-slate-800 dark:text-slate-100">{s.label}</p>
+                      <p className="text-xs text-slate-400">{s.sub}</p>
+                    </div>
+                  );
+                })}
               </div>
 
               {product.longDescription && (

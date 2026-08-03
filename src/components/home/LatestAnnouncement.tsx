@@ -8,6 +8,7 @@ import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { Badge } from "@/components/ui/Badge";
 import { SectionHeading, SectionShell } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { useSettings } from "@/context/SettingsContext";
 const TYPE_LABEL: Record<string, { label: string; tone: "primary" | "teal" | "green" | "amber" | "slate" }> = {
   "new-product": { label: "New launch", tone: "primary" },
   event: { label: "Event", tone: "teal" },
@@ -18,6 +19,8 @@ const TYPE_LABEL: Record<string, { label: string; tone: "primary" | "teal" | "gr
 
 export function LatestAnnouncement() {
   const { data: announcements } = useCollection<Announcement>(FIREBASE_COLLECTIONS.announcements);
+  const { sections } = useSettings();
+  const copy = sections["home.announcements"];
 
   const latest = announcements
     .filter((a) => a.active !== false && !isExpired(a.expiryDate))
@@ -31,9 +34,9 @@ export function LatestAnnouncement() {
       <SectionShell>
         <Reveal>
           <SectionHeading
-            eyebrow="Stay updated"
-            title="Latest announcements"
-            description="Product launches, events, offers and company news — all in one place."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
         </Reveal>
         <div className="mt-12 grid gap-6 md:grid-cols-3">

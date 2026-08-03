@@ -17,3 +17,9 @@ export function truncate(text: string, max = 120): string {
 export function stripHtml(html: string): string {
   return (html || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
+
+/** Format an amount with a currency symbol, e.g. "Rs. 1,250". Returns null when no amount is set. */
+export function formatPrice(amount: number | null | undefined, symbol: string): string | null {
+  if (amount == null || Number.isNaN(Number(amount))) return null;
+  return `${symbol}${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(amount))}`;
+}

@@ -6,11 +6,15 @@ import { useState } from "react";
 import { newsletterSchema } from "@/lib/validation";
 import { subscriberService } from "@/services/site";
 import { useToast } from "@/context/ToastContext";
+import { useSettings } from "@/context/SettingsContext";
+import { logError } from "@/lib/logger";
 
 type NewsletterForm = z.infer<typeof newsletterSchema>;
 
 export function NewsletterSection() {
   const { toast } = useToast();
+  const { sections } = useSettings();
+  const copy = sections["home.newsletter"];
   const [done, setDone] = useState(false);
   const {
     register,
@@ -27,7 +31,7 @@ export function NewsletterSection() {
       window.setTimeout(() => setDone(false), 4000);
       toast("Subscribed! You'll hear from us soon.", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to subscribe to newsletter", err);
       toast("Could not subscribe right now. Please try again.", "error");
     }
   };
@@ -38,10 +42,12 @@ export function NewsletterSection() {
         <div className="pointer-events-none absolute -left-12 -top-12 h-40 w-40 rounded-full bg-primary-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -right-12 h-40 w-40 rounded-full bg-mint-300/40 blur-3xl" />
         <div className="relative">
-          <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white">Stay in the loop</h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
-            Subscribe for product launches, offers and industry insights. No spam, ever.
-          </p>
+          <h3 className="font-display text-2xl font-bold text-slate-900 dark:text-white">{copy.title}</h3>
+          {copy.description && (
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
+              {copy.description}
+            </p>
+          )}
           {done ? (
             <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-2 rounded-2xl bg-mint-100 px-6 py-4 text-sm font-semibold text-mint-800 dark:bg-mint-500/15 dark:text-mint-300">
               <CheckCircle2 className="h-5 w-5" /> Thanks for subscribing!

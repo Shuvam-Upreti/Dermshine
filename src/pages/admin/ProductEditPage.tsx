@@ -18,8 +18,10 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { Button } from "@/components/ui/Button";
 import { PageLoader } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { useSettings } from "@/context/SettingsContext";
 import { Tabs } from "@/components/ui/Tabs";
 import type { ImageField } from "@/types";
+import { logError } from "@/lib/logger";
 
 type ProductForm = z.input<typeof productSchema>;
 
@@ -40,6 +42,7 @@ const EMPTY: ProductForm = {
   status: "active",
   featured: false,
   order: 0,
+  price: undefined,
   tags: [],
   metaTitle: "",
   metaDescription: "",
@@ -64,6 +67,7 @@ function convert(values: ProductForm, slug: string): Omit<Product, "id"> {
     status: values.status ?? "active",
     featured: values.featured ?? false,
     order: Number(values.order ?? 0),
+    price: values.price ? Number(values.price) : undefined,
     metaTitle: values.metaTitle || undefined,
     metaDescription: values.metaDescription || undefined,
     tags: (values.tags ?? []).filter(Boolean),
@@ -75,6 +79,7 @@ export function ProductEditPage() {
   const isNew = !id;
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { currency } = useSettings();
   const { data: products, status } = useCollection<Product>(FIREBASE_COLLECTIONS.products);
   const { data: categories } = useCollection<Category>(FIREBASE_COLLECTIONS.categories);
 
@@ -113,6 +118,7 @@ export function ProductEditPage() {
     setValue("status", editing.status);
     setValue("featured", editing.featured);
     setValue("order", editing.order ?? 0);
+    setValue("price", editing.price ?? undefined);
     setValue("metaTitle", editing.metaTitle ?? "");
     setValue("metaDescription", editing.metaDescription ?? "");
     setValue("mainImage", editing.mainImage ?? { url: "" });
@@ -145,7 +151,7 @@ export function ProductEditPage() {
       }
       navigate("/admin/products");
     } catch (err) {
-      console.error(err);
+      logError("Failed to save product", err);
       toast(err instanceof Error ? err.message : "Failed to save product", "error");
     } finally {
       setSaving(false);
@@ -196,6 +202,9 @@ export function ProductEditPage() {
                       </Field>
                       <Field label="Display order" hint="Lower numbers appear first.">
                         <Input type="number" {...register("order")} />
+                      </Field>
+                      <Field label="Price" hint={`Leave empty to hide the price. Currency is set under Settings → Products (currently ${currency.symbol} ${currency.code}).`}>
+                        <Input type="number" min="0" step="0.01" placeholder={`e.g. 1250 (${currency.symbol}${currency.code})`} {...register("price")} />
                       </Field>
                       <div className="sm:col-span-2">
                         <Field label="Short description" required error={errors.shortDescription?.message}>

@@ -76,7 +76,7 @@ const VALUE_ICONS: Record<string, typeof ShieldCheck> = {
 
 export function AboutPage() {
   const { data: about, status } = useDocument<AboutContent>(FIREBASE_COLLECTIONS.about, DOC_IDS.about);
-  const { brandName } = useSettings();
+  const { brandName, sections, pageBanners } = useSettings();
 
   useSeo({
     title: `About Us | ${brandName}`,
@@ -154,15 +154,10 @@ export function AboutPage() {
   const commitment = about?.commitment ||
     "At Derm Shine Pharmaceuticals Pvt. Ltd., we believe quality healthcare begins with quality products. We are committed to developing reliable pharmaceutical and dermaceutical solutions that improve patient care and support healthcare professionals throughout Nepal.\n\nThrough continuous innovation, scientific excellence, ethical business practices, and a strong nationwide network, we are working to make quality healthcare more accessible while contributing to the growth of Nepal's pharmaceutical industry.\n\nAs we continue expanding our product portfolio, nationwide distribution network, and our own manufacturing facility, our commitment remains unchanged — to deliver trusted healthcare solutions that improve lives today and for future generations.";
 
-  const md = about?.managingDirector?.name
-    ? about.managingDirector
-    : {
-        name: "Mr. Purushwottam Gautam",
-        role: "Managing Director",
-        photo: { url: "" },
-        message: `Under the visionary leadership of Mr. Purushwottam Gautam, ${brandName} continues to expand its product portfolio, strengthen its nationwide distribution network, and build long-term partnerships with healthcare professionals, distributors, pharmacies, and business partners. His vision is to make Derm Shine one of Nepal's leading pharmaceutical and dermaceutical companies through innovation, quality, integrity, and customer satisfaction.`,
-        signature: "Purushwottam Gautam",
-      };
+  // Leadership is fully dynamic: only populated leaders (chairman / managing director,
+  // or whatever role is set) are shown, and the section heading follows the role.
+  const leaders = [about?.chairman, about?.managingDirector]
+    .filter((l): l is NonNullable<AboutContent["chairman"]> => Boolean(l?.name));
 
   const mfg = about?.manufacturing;
   const research = about?.research;
@@ -171,9 +166,10 @@ export function AboutPage() {
   return (
     <>
       <PageHero
-        title="About Us"
-        subtitle={`Quality, science and care — the story behind ${brandName}.`}
+        title={sections["pages.about"].title}
+        subtitle={sections["pages.about"].description.replace(/\{brand\}/g, brandName)}
         breadcrumb={[{ label: "About" }]}
+        media={pageBanners["about"]}
       />
 
       {/* Story */}
@@ -222,9 +218,9 @@ export function AboutPage() {
         <SectionShell>
           <Reveal>
             <SectionHeading
-              eyebrow="Our strength"
-              title="A strong nationwide healthcare network"
-              description="Built through dedicated professionals, trusted business partners and continuous innovation."
+              eyebrow={sections["about.strength"].eyebrow}
+              title={sections["about.strength"].title}
+              description={sections["about.strength"].description}
             />
           </Reveal>
           <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -280,7 +276,7 @@ export function AboutPage() {
       <section className="py-20 lg:py-24">
         <SectionShell>
           <Reveal>
-            <SectionHeading eyebrow="Core values" title="What we stand for" description="The principles that guide every product we make and every relationship we build." />
+            <SectionHeading eyebrow={sections["about.coreValues"].eyebrow} title={sections["about.coreValues"].title} description={sections["about.coreValues"].description} />
           </Reveal>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v, i) => {
@@ -302,35 +298,43 @@ export function AboutPage() {
       </section>
 
       {/* Leadership */}
-      <section className="py-20 lg:py-28">
-        <SectionShell>
-          <Reveal>
-            <SectionHeading eyebrow="Leadership" title="Message from our Managing Director" description="Guided by a clear vision of innovation, quality and nationwide growth." />
-          </Reveal>
-          <div className="mx-auto mt-14 max-w-3xl">
+      {leaders.length > 0 && (
+        <section className="py-20 lg:py-28">
+          <SectionShell>
             <Reveal>
-              <div className="flex flex-col gap-6 rounded-3xl border border-slate-100 bg-white p-8 shadow-soft sm:flex-row dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex flex-col items-center gap-4 sm:w-44 sm:shrink-0">
-                  {md.photo?.url ? (
-                    <ResponsiveImage src={md.photo.url} alt={md.name} ratio="aspect-square" className="h-32 w-32 rounded-2xl" sizes="128px" />
-                  ) : (
-                    <span className="flex h-32 w-32 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-mint-600 font-display text-4xl font-bold text-white">
-                      {md.name.charAt(0)}
-                    </span>
-                  )}
-                  <p className="text-center font-display font-bold text-slate-900 dark:text-white">{md.name}</p>
-                  <p className="-mt-2 text-center text-xs text-slate-400">{md.role}</p>
-                </div>
-                <div>
-                  <Quote className="h-6 w-6 text-teal-200 dark:text-teal-500/40" />
-                  <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{md.message}</p>
-                  <p className="mt-4 font-display text-sm italic text-slate-400">{md.signature}</p>
-                </div>
-              </div>
+              <SectionHeading
+                eyebrow={sections["about.leadership"].eyebrow}
+                title={sections["about.leadership"].title || (leaders.length === 1 ? `Message from our ${leaders[0].role || "Managing Director"}` : "Messages from our Leadership")}
+                description={sections["about.leadership"].description}
+              />
             </Reveal>
-          </div>
-        </SectionShell>
-      </section>
+            <div className="mx-auto mt-14 max-w-3xl space-y-6">
+              {leaders.map((leader) => (
+                <Reveal key={leader.name}>
+                  <div className="flex flex-col gap-6 rounded-3xl border border-slate-100 bg-white p-8 shadow-soft sm:flex-row dark:border-slate-800 dark:bg-slate-900">
+                    <div className="flex flex-col items-center gap-4 sm:w-44 sm:shrink-0">
+                      {leader.photo?.url ? (
+                        <ResponsiveImage src={leader.photo.url} alt={leader.name} ratio="aspect-square" className="h-32 w-32 rounded-2xl" sizes="128px" />
+                      ) : (
+                        <span className="flex h-32 w-32 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-mint-600 font-display text-4xl font-bold text-white">
+                          {leader.name.charAt(0)}
+                        </span>
+                      )}
+                      <p className="text-center font-display font-bold text-slate-900 dark:text-white">{leader.name}</p>
+                      <p className="-mt-2 text-center text-xs text-slate-400">{leader.role}</p>
+                    </div>
+                    <div>
+                      <Quote className="h-6 w-6 text-teal-200 dark:text-teal-500/40" />
+                      <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{leader.message}</p>
+                      <p className="mt-4 font-display text-sm italic text-slate-400">{leader.signature}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </SectionShell>
+        </section>
+      )}
 
       {/* Pillars */}
       {(mfg?.description || research?.description || quality?.description) && (
@@ -338,9 +342,9 @@ export function AboutPage() {
           <SectionShell>
             <Reveal>
               <SectionHeading
-                eyebrow="Inside our company"
-                title="Manufacturing · Research · Quality"
-                description="Three pillars that define everything we make."
+                eyebrow={sections["about.insideCompany"].eyebrow}
+                title={sections["about.insideCompany"].title}
+                description={sections["about.insideCompany"].description}
               />
             </Reveal>
             <div className="mt-16 space-y-20">
@@ -375,7 +379,7 @@ export function AboutPage() {
       <section className="py-20 lg:py-24">
         <SectionShell>
           <Reveal>
-            <SectionHeading eyebrow="Product portfolio" title="What we offer" description="An expanding range of pharmaceutical, dermaceutical and personal-care products — every one developed with a focus on quality, safety, effectiveness and patient satisfaction." />
+            <SectionHeading eyebrow={sections["about.portfolio"].eyebrow} title={sections["about.portfolio"].title} description={sections["about.portfolio"].description} />
           </Reveal>
           <div className="mt-12 flex flex-wrap justify-center gap-3">
             {portfolio.map((item, i) => (
@@ -395,7 +399,7 @@ export function AboutPage() {
         <SectionShell>
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <Reveal direction="right">
-              <SectionHeading eyebrow="Why choose us" title="Why doctors, distributors and pharmacies trust Derm Shine" align="left" />
+              <SectionHeading eyebrow={sections["about.whyChooseUs"].eyebrow} title={sections["about.whyChooseUs"].title} align="left" />
               <ul className="mt-8 space-y-4">
                 {whyChooseUs.map((item, i) => (
                   <Reveal key={i} delay={i * 0.05}>
@@ -448,7 +452,7 @@ export function AboutPage() {
         <section className="py-20 lg:py-28">
           <SectionShell>
             <Reveal>
-              <SectionHeading eyebrow="Milestones" title="Our journey through the years" />
+              <SectionHeading eyebrow={sections["about.milestones"].eyebrow} title={sections["about.milestones"].title} />
             </Reveal>
             <div className="mx-auto mt-14 max-w-3xl">
               <ol className="relative space-y-10 border-l-2 border-primary-100 pl-8 dark:border-primary-500/20">
@@ -475,7 +479,7 @@ export function AboutPage() {
         <section className="bg-slate-50 py-20 lg:py-28 dark:bg-slate-900/50">
           <SectionShell>
             <Reveal>
-              <SectionHeading eyebrow="Our people" title="Meet the team behind the science" />
+              <SectionHeading eyebrow={sections["about.people"].eyebrow} title={sections["about.people"].title} />
             </Reveal>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {about!.team!.map((m, i) => (

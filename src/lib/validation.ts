@@ -47,6 +47,7 @@ export const productSchema = z.object({
   status: z.enum(["active", "inactive"]).default("active"),
   featured: z.boolean().default(false),
   order: z.coerce.number().default(0),
+  price: z.coerce.number().nonnegative().max(100_000_000).optional(),
   tags: z.array(z.string()).default([]),
   metaTitle: z.string().trim().max(70).optional().or(z.literal("")),
   metaDescription: z.string().trim().max(180).optional().or(z.literal("")),

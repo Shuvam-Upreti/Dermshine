@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState, type DragEvent } from "react";
-import { UploadCloud, X, Image as ImageIcon, FileText, Film, Loader2 } from "lucide-react";
+import { UploadCloud, X, Image as ImageIcon, FileText, Film, Loader2, Link2 } from "lucide-react";
 import { uploadToCloudinary, cloudinaryReady } from "@/lib/cloudinary";
 import { mediaService } from "@/services/site";
 import { useToast } from "@/context/ToastContext";
+import { logError } from "@/lib/logger";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
+import { MediaPicker } from "@/components/admin/MediaPicker";
 import { cn } from "@/lib/cn";
-import type { ImageField, MediaRef } from "@/types";
+import type { ImageField, MediaRef, MediaAsset } from "@/types";
 
 type Props = {
   value?: ImageField | MediaRef | null;
@@ -27,11 +29,18 @@ const ACCEPT_TYPES: Record<NonNullable<Props["accept"]>, string> = {
 /**
  * Drag & drop uploader that pushes media to Cloudinary (free) and records
  * the asset in Firestore so it can be reused in the media library.
+ *
+ * You can also reuse existing media instead of uploading again:
+ *  - "Paste URL" — paste any copied media URL (no new storage used), or
+ *  - "Media library" — pick an asset that is already uploaded.
  */
 export function ImageUploader({ value, onChange, label, folder = "pharma_media", accept = "image", ratio, aspect }: Props) {
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [showUrl, setShowUrl] = useState(false);
+  const [urlInput, setUrlInput] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = useCallback(
@@ -59,7 +68,7 @@ export function ImageUploader({ value, onChange, label, folder = "pharma_media",
         }).catch(() => undefined);
         toast("Uploaded successfully", "success");
       } catch (err) {
-        console.error(err);
+        logError("Image upload failed", err);
         toast(err instanceof Error ? err.message : "Upload failed", "error");
       } finally {
         setUploading(false);
@@ -73,6 +82,28 @@ export function ImageUploader({ value, onChange, label, folder = "pharma_media",
     setDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file) void handleFile(file);
+  };
+
+  const applyUrl = () => {
+    const url = urlInput.trim();
+    if (!url) {
+      toast("Paste a media URL first", "error");
+      return;
+    }
+    if (!/^(https?:\/\/|\/|data:)/i.test(url)) {
+      toast("That doesn't look like a valid URL", "error");
+      return;
+    }
+    onChange({ url, alt: label ?? "" });
+    setShowUrl(false);
+    setUrlInput("");
+    toast("Media linked — nothing new uploaded", "success");
+  };
+
+  const handlePick = (asset: MediaAsset) => {
+    onChange({ url: asset.url, publicId: asset.publicId, alt: label ?? "" });
+    setPickerOpen(false);
+    toast("Asset reused from the media library", "success");
   };
 
   const Icon = aspect === "video" ? Film : aspect === "doc" ? FileText : ImageIcon;
@@ -137,6 +168,51 @@ export function ImageUploader({ value, onChange, label, folder = "pharma_media",
           </div>
         </div>
       )}
+
+      {/* Reuse actions — paste an existing URL or pick from the media library */}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowUrl((s) => !s)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
+            showUrl
+              ? "border-primary-300 bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300"
+              : "border-slate-200 text-slate-500 hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:text-slate-400",
+          )}
+        >
+          <Link2 className="h-3.5 w-3.5" /> {showUrl ? "Hide URL" : "Paste URL"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:border-primary-300 hover:text-primary-600 dark:border-slate-700 dark:text-slate-400"
+        >
+          <ImageIcon className="h-3.5 w-3.5" /> Media library
+        </button>
+        <span className="text-[11px] text-slate-400">Reuse existing media — no extra storage</span>
+      </div>
+
+      {showUrl && (
+        <div className="mt-2 flex gap-2">
+          <input
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyUrl(); } }}
+            placeholder="Paste the copied media URL here…"
+            autoFocus
+            className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-sm outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          />
+          <button
+            type="button"
+            onClick={applyUrl}
+            className="rounded-xl bg-primary-600 px-4 text-sm font-semibold text-white shadow-glow transition hover:bg-primary-500"
+          >
+            Use
+          </button>
+        </div>
+      )}
+
       <input
         ref={inputRef}
         type="file"
@@ -148,6 +224,8 @@ export function ImageUploader({ value, onChange, label, folder = "pharma_media",
           e.target.value = "";
         }}
       />
+
+      <MediaPicker open={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={handlePick} accept={accept} />
     </div>
   );
 }

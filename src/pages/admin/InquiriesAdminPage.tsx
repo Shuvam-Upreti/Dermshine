@@ -6,6 +6,7 @@ import { FIREBASE_COLLECTIONS } from "@/config/firebase";
 import { inquiryService } from "@/services/site";
 import type { Inquiry } from "@/types";
 import { formatDateTime } from "@/lib/date";
+import { logError } from "@/lib/logger";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -49,7 +50,7 @@ export function InquiriesAdminPage() {
       await inquiryService.remove(deleteTarget.id);
       toast("Inquiry deleted", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete inquiry", err);
       toast("Failed to delete", "error");
     } finally {
       setDeleting(false);

@@ -5,33 +5,35 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Medical blue — primary brand color
+        // Medical blue — primary brand color (dynamic via --primary-* CSS vars,
+        // set from Settings → Theme. Defaults to the ramp below).
         primary: {
-          50: "#eef8ff",
-          100: "#d9efff",
-          200: "#bce3ff",
-          300: "#8ed2ff",
-          400: "#59b8fb",
-          500: "#3199f0",
-          600: "#1b7bd8",
-          700: "#1863b3",
-          800: "#1a5390",
-          900: "#1b4773",
-          950: "#122b4a",
+          50: "rgb(var(--primary-50) / <alpha-value>)",
+          100: "rgb(var(--primary-100) / <alpha-value>)",
+          200: "rgb(var(--primary-200) / <alpha-value>)",
+          300: "rgb(var(--primary-300) / <alpha-value>)",
+          400: "rgb(var(--primary-400) / <alpha-value>)",
+          500: "rgb(var(--primary-500) / <alpha-value>)",
+          600: "rgb(var(--primary-600) / <alpha-value>)",
+          700: "rgb(var(--primary-700) / <alpha-value>)",
+          800: "rgb(var(--primary-800) / <alpha-value>)",
+          900: "rgb(var(--primary-900) / <alpha-value>)",
+          950: "rgb(var(--primary-950) / <alpha-value>)",
         },
-        // Teal — secondary accent (healthcare / trust)
+        // Accent — secondary brand color (dynamic via --accent-* CSS vars,
+        // set from Settings → Theme. Used by teal-* classes site-wide).
         teal: {
-          50: "#f0fdfa",
-          100: "#ccfbf1",
-          200: "#99f6e4",
-          300: "#5eead4",
-          400: "#2dd4bf",
-          500: "#14b8a6",
-          600: "#0d9488",
-          700: "#0f766e",
-          800: "#115e59",
-          900: "#134e4a",
-          950: "#042f2e",
+          50: "rgb(var(--accent-50) / <alpha-value>)",
+          100: "rgb(var(--accent-100) / <alpha-value>)",
+          200: "rgb(var(--accent-200) / <alpha-value>)",
+          300: "rgb(var(--accent-300) / <alpha-value>)",
+          400: "rgb(var(--accent-400) / <alpha-value>)",
+          500: "rgb(var(--accent-500) / <alpha-value>)",
+          600: "rgb(var(--accent-600) / <alpha-value>)",
+          700: "rgb(var(--accent-700) / <alpha-value>)",
+          800: "rgb(var(--accent-800) / <alpha-value>)",
+          900: "rgb(var(--accent-900) / <alpha-value>)",
+          950: "rgb(var(--accent-950) / <alpha-value>)",
         },
         // Light green / mint — wellness accent
         mint: {
@@ -69,7 +71,7 @@ export default {
         soft: "0 2px 16px -4px rgba(15, 23, 42, 0.08)",
         card: "0 6px 28px -8px rgba(15, 23, 42, 0.12)",
         lift: "0 16px 40px -12px rgba(15, 23, 42, 0.18)",
-        glow: "0 0 0 1px rgba(49,153,240,0.12), 0 8px 30px -6px rgba(49,153,240,0.35)",
+        glow: "0 0 0 1px rgb(var(--primary-500) / 0.12), 0 8px 30px -6px rgb(var(--primary-500) / 0.35)",
       },
       borderRadius: {
         "4xl": "2rem",

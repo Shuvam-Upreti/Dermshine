@@ -12,6 +12,7 @@ import { StringListEditor } from "@/components/admin/StringListEditor";
 import { Tabs } from "@/components/ui/Tabs";
 import { PageLoader } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { logError } from "@/lib/logger";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -36,7 +37,7 @@ export function AboutAdminPage() {
       await aboutService.save(draft);
       toast("About page saved", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to save about page", err);
       toast("Failed to save", "error");
     } finally {
       setSaving(false);
@@ -223,7 +224,7 @@ export function AboutAdminPage() {
         label: "Leadership",
         content: (
           <div className="grid gap-6 lg:grid-cols-2">
-            <AdminFormCard title="Chairman's message">
+            <AdminFormCard title={`${d.chairman.role || "Chairman"}'s message`}>
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Name"><Input value={d.chairman.name} onChange={(e) => set("chairman", { ...d.chairman, name: e.target.value })} /></Field>
@@ -234,7 +235,7 @@ export function AboutAdminPage() {
                 <Field label="Signature"><Input value={d.chairman.signature} onChange={(e) => set("chairman", { ...d.chairman, signature: e.target.value })} placeholder="e.g. Rajesh Mehta" /></Field>
               </div>
             </AdminFormCard>
-            <AdminFormCard title="Managing Director's message">
+            <AdminFormCard title={`${d.managingDirector.role || "Managing Director"}'s message`}>
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Name"><Input value={d.managingDirector.name} onChange={(e) => set("managingDirector", { ...d.managingDirector, name: e.target.value })} /></Field>

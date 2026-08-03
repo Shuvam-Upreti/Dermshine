@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { PageLoader } from "@/components/ui/Spinner";
 import { ProtectedRoute } from "@/pages/admin/ProtectedRoute";
@@ -22,6 +22,7 @@ const ProductEditPage = lazy(() => import("@/pages/admin/ProductEditPage").then(
 const CategoriesAdminPage = lazy(() => import("@/pages/admin/CategoriesAdminPage").then((m) => ({ default: m.CategoriesAdminPage })));
 const AnnouncementsAdminPage = lazy(() => import("@/pages/admin/AnnouncementsAdminPage").then((m) => ({ default: m.AnnouncementsAdminPage })));
 const HeroSlidersAdminPage = lazy(() => import("@/pages/admin/HeroSlidersAdminPage").then((m) => ({ default: m.HeroSlidersAdminPage })));
+const HomeAdminPage = lazy(() => import("@/pages/admin/HomeAdminPage").then((m) => ({ default: m.HomeAdminPage })));
 const AboutAdminPage = lazy(() => import("@/pages/admin/AboutAdminPage").then((m) => ({ default: m.AboutAdminPage })));
 const ContentAdminPage = lazy(() => import("@/pages/admin/ContentAdminPage").then((m) => ({ default: m.ContentAdminPage })));
 const MediaAdminPage = lazy(() => import("@/pages/admin/MediaAdminPage").then((m) => ({ default: m.MediaAdminPage })));
@@ -29,14 +30,24 @@ const ContactAdminPage = lazy(() => import("@/pages/admin/ContactAdminPage").the
 const InquiriesAdminPage = lazy(() => import("@/pages/admin/InquiriesAdminPage").then((m) => ({ default: m.InquiriesAdminPage })));
 const SubscribersAdminPage = lazy(() => import("@/pages/admin/SubscribersAdminPage").then((m) => ({ default: m.SubscribersAdminPage })));
 const SettingsAdminPage = lazy(() => import("@/pages/admin/SettingsAdminPage").then((m) => ({ default: m.SettingsAdminPage })));
+const LogsAdminPage = lazy(() => import("@/pages/admin/LogsAdminPage").then((m) => ({ default: m.LogsAdminPage })));
 
 function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<PageLoader />}>{children}</Suspense>;
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         {/* Public site */}
         <Route element={<Layout />}>
@@ -66,6 +77,7 @@ export default function App() {
           <Route path="categories" element={<SuspenseWrapper><CategoriesAdminPage /></SuspenseWrapper>} />
           <Route path="announcements" element={<SuspenseWrapper><AnnouncementsAdminPage /></SuspenseWrapper>} />
           <Route path="hero-sliders" element={<SuspenseWrapper><HeroSlidersAdminPage /></SuspenseWrapper>} />
+          <Route path="home" element={<SuspenseWrapper><HomeAdminPage /></SuspenseWrapper>} />
           <Route path="about" element={<SuspenseWrapper><AboutAdminPage /></SuspenseWrapper>} />
           <Route path="content" element={<SuspenseWrapper><ContentAdminPage /></SuspenseWrapper>} />
           <Route path="media" element={<SuspenseWrapper><MediaAdminPage /></SuspenseWrapper>} />
@@ -73,6 +85,7 @@ export default function App() {
           <Route path="inquiries" element={<SuspenseWrapper><InquiriesAdminPage /></SuspenseWrapper>} />
           <Route path="subscribers" element={<SuspenseWrapper><SubscribersAdminPage /></SuspenseWrapper>} />
           <Route path="settings" element={<SuspenseWrapper><SettingsAdminPage /></SuspenseWrapper>} />
+          <Route path="logs" element={<SuspenseWrapper><LogsAdminPage /></SuspenseWrapper>} />
         </Route>
 
         <Route path="/404" element={<SuspenseWrapper><NotFoundPage /></SuspenseWrapper>} />

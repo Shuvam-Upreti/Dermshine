@@ -28,6 +28,7 @@ service cloud.firestore {
     match /clients/{id}        { allow read: if true; allow write: if isAdmin(); }
     match /gallery/{id}        { allow read: if true; allow write: if isAdmin(); }
     match /contact/{id}        { allow read: if true; allow write: if isAdmin(); }
+    match /home/{id}           { allow read: if true; allow write: if isAdmin(); }
 
     // Settings include branding + the admin UID list.
     match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
@@ -46,5 +47,12 @@ service cloud.firestore {
 
     // Media library records for uploaded assets.
     match /media/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Application logs — anyone may write (the app logs errors automatically),
+    // only admins may read or delete.
+    match /logs/{id} {
+      allow create: if request.auth == null || isAdmin();
+      allow read, update, delete: if isAdmin();
+    }
   }
 }

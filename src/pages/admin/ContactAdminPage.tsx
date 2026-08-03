@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { PageLoader } from "@/components/ui/Spinner";
 import { useToast } from "@/context/ToastContext";
+import { logError } from "@/lib/logger";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -30,7 +31,7 @@ export function ContactAdminPage() {
       await contactService.save(draft);
       toast("Contact page saved", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to save contact page", err);
       toast("Failed to save", "error");
     } finally {
       setSaving(false);

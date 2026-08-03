@@ -4,7 +4,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { useSettings } from "@/context/SettingsContext";
 
 export function CTASection() {
-  const { settings, brandName } = useSettings();
+  const { settings, brandName, sections } = useSettings();
+  const copy = sections["home.cta"];
   const phone = settings?.contact?.phone || "+91 98765 43210";
 
   return (
@@ -17,15 +18,19 @@ export function CTASection() {
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_70%_at_50%_110%,rgba(255,255,255,0.18),transparent)]" />
 
             <div className="relative">
-              <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
-                Let's work together
-              </span>
+              {copy.eyebrow && (
+                <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+                  {copy.eyebrow}
+                </span>
+              )}
               <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Partner with {brandName} for quality healthcare products
+                {copy.title.replace(/\{brand\}/g, brandName)}
               </h2>
-              <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-primary-50 sm:text-lg">
-                Whether you are a distributor, hospital or retail chain — our team is ready to support you with world-class products and service.
-              </p>
+              {copy.description && (
+                <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-primary-50 sm:text-lg">
+                  {copy.description}
+                </p>
+              )}
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   to="/contact"

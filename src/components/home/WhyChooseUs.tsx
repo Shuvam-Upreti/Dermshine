@@ -1,6 +1,7 @@
 import { FlaskConical, ShieldCheck, Microscope, Recycle, Users, Leaf } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading, SectionShell } from "@/components/ui/SectionHeading";
+import { useSettings } from "@/context/SettingsContext";
 
 const FEATURES = [
   {
@@ -36,14 +37,17 @@ const FEATURES = [
 ];
 
 export function WhyChooseUs() {
+  const { sections } = useSettings();
+  const copy = sections["home.whyChooseUs"];
+
   return (
     <section className="py-20 lg:py-28">
       <SectionShell>
         <Reveal>
           <SectionHeading
-            eyebrow="Why choose us"
-            title="Quality you can trust, care you can feel"
-            description="We combine pharmaceutical precision with skincare science to deliver products that earn trust — one batch at a time."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
         </Reveal>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

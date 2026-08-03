@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/lib/cn";
+import { logError } from "@/lib/logger";
 
 export function MediaAdminPage() {
   const { data: assets } = useCollection<MediaAsset>(FIREBASE_COLLECTIONS.media);
@@ -50,7 +51,7 @@ export function MediaAdminPage() {
       }
       toast(`${files.length} file${files.length > 1 ? "s" : ""} uploaded`, "success");
     } catch (err) {
-      console.error(err);
+      logError("Media upload failed", err);
       toast("One or more uploads failed", "error");
     } finally {
       setUploading(false);
@@ -80,7 +81,7 @@ export function MediaAdminPage() {
       await mediaService.remove(deleteTarget.id);
       toast("Asset removed from library", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete media asset", err);
       toast("Failed to delete", "error");
     } finally {
       setDeleting(false);

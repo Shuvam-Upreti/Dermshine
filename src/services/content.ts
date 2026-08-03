@@ -8,6 +8,7 @@ import type {
   GalleryItem,
   AboutContent,
   ContactInfo,
+  HomeContent,
 } from "@/types";
 
 export const heroSlideService = createService<HeroSlide>(FIREBASE_COLLECTIONS.heroSlides);
@@ -19,5 +20,6 @@ export const galleryService = createService<GalleryItem>(FIREBASE_COLLECTIONS.ga
 
 export const aboutService = createDocService<AboutContent>(FIREBASE_COLLECTIONS.about, DOC_IDS.about);
 export const contactService = createDocService<ContactInfo>(FIREBASE_COLLECTIONS.contact, DOC_IDS.contact);
+export const homeService = createDocService<HomeContent>(FIREBASE_COLLECTIONS.home, DOC_IDS.home);
 
 export { FIREBASE_COLLECTIONS, DOC_IDS };

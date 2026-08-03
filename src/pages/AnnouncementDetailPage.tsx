@@ -73,16 +73,18 @@ export function AnnouncementDetailPage() {
 
   return (
     <>
-      <div className="relative h-[46vh] min-h-72 overflow-hidden bg-slate-900 pt-24">
-        <ResponsiveImage
-          src={announcement.banner?.url}
-          alt={announcement.title}
-          ratio="aspect-[16/9]"
-          className="absolute inset-0 h-full"
-          loading="eager"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/30" />
+      <div className="relative bg-slate-950 pt-24">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="relative overflow-hidden rounded-b-[2rem]">
+            <img
+              src={announcement.banner?.url}
+              alt={announcement.title}
+              loading="eager"
+              className="mx-auto h-auto max-h-[72vh] w-full object-contain"
+            />
+            <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent" />
+          </div>
+        </div>
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-4xl px-4 pb-8 sm:px-6">
           <div className="flex items-center gap-2">
             <Badge tone={meta.tone}>{meta.label}</Badge>

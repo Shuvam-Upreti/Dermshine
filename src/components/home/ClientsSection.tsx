@@ -4,9 +4,11 @@ import type { Client } from "@/types";
 import { SectionShell } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
+import { useSettings } from "@/context/SettingsContext";
 
 export function ClientsSection() {
   const { data: clients } = useCollection<Client>(FIREBASE_COLLECTIONS.clients);
+  const { sections } = useSettings();
   const items = clients.filter((c) => c.active !== false);
 
   if (items.length === 0) return null;
@@ -15,7 +17,7 @@ export function ClientsSection() {
     <section className="border-y border-slate-100 bg-slate-50 py-14 dark:border-slate-800 dark:bg-slate-900/50">
       <SectionShell>
         <Reveal>
-          <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">Trusted by leading hospitals, pharmacies & distributors</p>
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">{sections["home.clients"].eyebrow}</p>
         </Reveal>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-8">
           {items.map((c, i) => (

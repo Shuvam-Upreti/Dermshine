@@ -14,6 +14,7 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { useSeo } from "@/hooks/useSeo";
 import { useSettings } from "@/context/SettingsContext";
 import { useToast } from "@/context/ToastContext";
+import { logError } from "@/lib/logger";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
@@ -30,7 +31,7 @@ const SOCIAL_ICONS: Record<string, typeof Facebook> = {
 
 export function ContactPage() {
   const { data: contact } = useDocument<ContactInfo>(FIREBASE_COLLECTIONS.contact, DOC_IDS.contact);
-  const { settings, brandName } = useSettings();
+  const { settings, brandName, pageBanners } = useSettings();
   const { toast } = useToast();
   const [sent, setSent] = useState(false);
 
@@ -58,7 +59,7 @@ export function ContactPage() {
       window.setTimeout(() => setSent(false), 6000);
       toast("Message sent! Our team will get back to you within 48 hours.", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to submit contact form", err);
       toast("Could not send your message. Please try again.", "error");
     }
   };
@@ -78,6 +79,7 @@ export function ContactPage() {
         title={heading}
         subtitle={subheading}
         breadcrumb={[{ label: "Contact" }]}
+        media={pageBanners["contact"]}
       />
 
       <section className="py-16 lg:py-24">
@@ -204,8 +206,8 @@ export function ContactPage() {
 
           {/* Map */}
           {mapEmbed ? (
-            <div className="mt-12 overflow-hidden rounded-[2rem] border border-slate-100 shadow-soft dark:border-slate-800">
-              <div className="h-[420px] w-full" dangerouslySetInnerHTML={{ __html: mapEmbed }} />
+            <div className="mt-12 h-[420px] w-full overflow-hidden rounded-[2rem] border border-slate-100 shadow-soft dark:border-slate-800 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0">
+              <div className="h-full w-full" dangerouslySetInnerHTML={{ __html: mapEmbed }} />
             </div>
           ) : (
             <div className="mt-12 flex h-64 items-center justify-center rounded-[2rem] border border-dashed border-slate-200 text-sm text-slate-400 dark:border-slate-700">

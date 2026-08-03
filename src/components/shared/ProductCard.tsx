@@ -3,8 +3,12 @@ import { ArrowRight, FileText } from "lucide-react";
 import type { Product } from "@/types";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { Badge } from "@/components/ui/Badge";
+import { useSettings } from "@/context/SettingsContext";
+import { formatPrice } from "@/lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
+  const { currency } = useSettings();
+  const price = formatPrice(product.price, currency.symbol);
   return (
     <Link
       to={`/products/${product.slug}`}
@@ -34,7 +38,14 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{product.shortDescription}</p>
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+          {price ? (
+            <span className="text-sm font-bold text-slate-900 dark:text-white">
+              {price} <span className="text-xs font-medium text-slate-400">{currency.code}</span>
+            </span>
+          ) : (
+            <span />
+          )}
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 dark:text-primary-400">
             {product.brochure?.url ? <FileText className="h-4 w-4" /> : <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
             {product.brochure?.url ? "Brochure" : "View details"}

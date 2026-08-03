@@ -16,6 +16,7 @@ import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/lib/cn";
+import { logError } from "@/lib/logger";
 
 const TYPE_OPTIONS: { value: AnnouncementType; label: string }[] = [
   { value: "new-product", label: "New product launch" },
@@ -139,7 +140,7 @@ export function AnnouncementsAdminPage() {
       }
       reset();
     } catch (err) {
-      console.error(err);
+      logError("Failed to save announcement", err);
       toast("Failed to save announcement", "error");
     } finally {
       setSaving(false);
@@ -153,7 +154,7 @@ export function AnnouncementsAdminPage() {
       await announcementService.remove(deleteTarget.id);
       toast("Announcement deleted", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete announcement", err);
       toast("Failed to delete announcement", "error");
     } finally {
       setDeleting(false);

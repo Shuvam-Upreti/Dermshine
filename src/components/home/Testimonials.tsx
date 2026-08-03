@@ -9,10 +9,12 @@ import { useSettings } from "@/context/SettingsContext";
 
 export function Testimonials() {
   const { data: testimonials } = useCollection<Testimonial>(FIREBASE_COLLECTIONS.testimonials);
-  const { brandName } = useSettings();
+  const { sections } = useSettings();
   const items = testimonials.filter((t) => t.active !== false);
 
   if (items.length === 0) return null;
+
+  const copy = sections["home.testimonials"];
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-primary-50 via-white to-teal-50 py-20 lg:py-28 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
@@ -21,9 +23,9 @@ export function Testimonials() {
       <SectionShell className="relative">
         <Reveal>
           <SectionHeading
-            eyebrow="Testimonials"
-            title="Trusted by partners worldwide"
-            description={`Doctors, distributors and patients across the globe rely on ${brandName} for uncompromising quality.`}
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
         </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

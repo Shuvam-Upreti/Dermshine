@@ -8,6 +8,18 @@ export type EntityBase = {
   updatedAt?: number;
 };
 
+/** Structured application error/warning log entry (see src/lib/logger.ts). */
+export type AppLog = EntityBase & {
+  level: "error" | "warn" | "info";
+  message: string;
+  stack?: string;
+  route?: string;
+  url?: string;
+  userAgent?: string;
+  meta?: Record<string, unknown>;
+  ts: number;
+};
+
 /** Editable collection docs use a numeric sort key + archived flag. */
 export type ContentBase = EntityBase & {
   order?: number;
@@ -42,9 +54,40 @@ export type OfficeHours = {
   time: string;
 };
 
+/** Quality/assurance badge shown on product detail pages. */
+export type ProductHighlight = {
+  /** lucide icon key — see HIGHLIGHT_ICONS in src/lib/highlights.ts */
+  icon: string;
+  label: string;
+  sub: string;
+};
+
+/** Editable heading for a public section (eyebrow / title / description). */
+export type SectionCopy = {
+  eyebrow: string;
+  title: string;
+  description: string;
+};
+
+/** Optional background image/video shown behind a page banner. */
+export type PageBannerMedia = {
+  image?: ImageField;
+  video?: ImageField;
+};
+
+/** Trust badge pill shown in the footer (e.g. "GMP Certified"). */
+export type FooterBadge = {
+  id: string;
+  label: string;
+  /** lucide icon key — currently "shield" | "leaf" | "flask" | "award" | "check". */
+  icon: "shield" | "leaf" | "flask" | "award" | "check";
+};
+
 export type SiteSettings = EntityBase & {
   brandName: string;
   tagline: string;
+  /** Short trust line shown in the navbar top utility bar. */
+  topBarText?: string;
   logoUrl: string;
   faviconUrl: string;
   /** Firebase UIDs allowed to write content. */
@@ -72,7 +115,20 @@ export type SiteSettings = EntityBase & {
     about: string;
     showNewsletter: boolean;
     copyrightText: string;
+    /** Trust badge pills under the footer about text. */
+    badges?: FooterBadge[];
   };
+  /** Symbol + code shown next to product prices, e.g. { code: "NPR", symbol: "Rs." }. */
+  currency?: {
+    code: string;
+    symbol: string;
+  };
+  /** Quality cards shown on every product detail page. */
+  productHighlights?: ProductHighlight[];
+  /** Editable eyebrow/title/description for public sections, keyed by section id. */
+  sections?: Record<string, SectionCopy>;
+  /** Background image/video for each page banner, keyed by page id. */
+  pageBanners?: Record<string, PageBannerMedia>;
 };
 
 export type HeroSlide = ContentBase & {
@@ -124,6 +180,8 @@ export type Product = EntityBase & {
   status: "active" | "inactive";
   featured: boolean;
   order: number;
+  /** Price in the site currency (see settings → currency). Omit to hide. */
+  price?: number;
   metaTitle?: string;
   metaDescription?: string;
   tags: string[];
@@ -276,6 +334,31 @@ export type ContactInfo = EntityBase & {
   officeHours: OfficeHours[];
   socials: SocialLink[];
   faq: { id: string; question: string; answer: string }[];
+};
+
+/** Editable home-page section copy (Company overview + stats band). */
+export type HomeContent = EntityBase & {
+  companyOverview: {
+    /** Floating badge value, e.g. "20+". */
+    badgeValue: string;
+    /** Floating badge label, e.g. "Years of excellence". */
+    badgeLabel: string;
+    /** Small eyebrow above the heading, e.g. "About Derm Shine Pharmaceuticals". */
+    eyebrow: string;
+    heading: string;
+    paragraphs: string[];
+    /** Check-marked highlight points. */
+    points: string[];
+    /** Button label under the section. */
+    ctaText: string;
+  };
+  statsSection: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    /** Stat cards, e.g. { value: "24/7", label: "Support" }. */
+    items: { value: string; label: string }[];
+  };
 };
 
 export type Inquiry = EntityBase & {

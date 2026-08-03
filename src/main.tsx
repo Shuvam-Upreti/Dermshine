@@ -6,7 +6,10 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SettingsProvider } from "@/context/SettingsContext";
 import { ToastProvider } from "@/context/ToastContext";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { initGlobalErrorHandlers } from "@/lib/logger";
 import "@/index.css";
+
+initGlobalErrorHandlers();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

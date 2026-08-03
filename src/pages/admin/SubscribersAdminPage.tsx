@@ -5,6 +5,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { FIREBASE_COLLECTIONS } from "@/config/firebase";
 import { subscriberService } from "@/services/site";
 import type { NewsletterSubscriber } from "@/types";
+import { logError } from "@/lib/logger";
 import { formatDate } from "@/lib/date";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -48,7 +49,7 @@ export function SubscribersAdminPage() {
       await subscriberService.remove(deleteTarget.id);
       toast("Subscriber removed", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to remove subscriber", err);
       toast("Failed to remove", "error");
     } finally {
       setDeleting(false);

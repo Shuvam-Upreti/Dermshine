@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { firestore } from "@/config/firebase";
 import { isConfigured } from "@/config/env";
+import { logError } from "@/lib/logger";
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -43,7 +44,7 @@ export function useCollection<T extends { id: string }>(
         setError(null);
       },
       (err) => {
-        console.error("[useCollection]", collectionName, err);
+        logError(`useCollection("${collectionName}") snapshot error`, err);
         setStatus("error");
         setError(err.message);
       },
@@ -80,7 +81,7 @@ export function useDocument<T extends { id: string }>(
         setError(null);
       },
       (err) => {
-        console.error("[useDocument]", collectionName, docId, err);
+        logError(`useDocument("${collectionName}/${docId}") snapshot error`, err);
         setStatus("error");
         setError(err.message);
       },

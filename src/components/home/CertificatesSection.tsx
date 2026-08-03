@@ -5,21 +5,25 @@ import type { Certificate } from "@/types";
 import { SectionHeading, SectionShell } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
+import { useSettings } from "@/context/SettingsContext";
 
 export function CertificatesSection({ compact = false }: { compact?: boolean }) {
   const { data: certificates } = useCollection<Certificate>(FIREBASE_COLLECTIONS.certificates);
+  const { sections } = useSettings();
   const items = certificates.filter((c) => c.active !== false);
 
   if (items.length === 0) return null;
+
+  const copy = sections["home.certifications"];
 
   return (
     <section className="py-20 lg:py-28">
       <SectionShell>
         <Reveal>
           <SectionHeading
-            eyebrow="Certifications"
-            title="Globally certified quality"
-            description="Our manufacturing facilities are certified by leading international regulatory bodies."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
         </Reveal>
         <div className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">

@@ -1,5 +1,5 @@
 import { FIREBASE_COLLECTIONS, DOC_IDS } from "@/config/firebase";
-import type { ContactInfo } from "@/types";
+import type { ContactInfo, HomeContent } from "@/types";
 import { Accordion } from "@/components/ui/Accordion";
 import { SectionHeading, SectionShell } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -11,9 +11,19 @@ const DEFAULT_FAQ = [
   { id: "f3", question: "Do you provide export support?", answer: "Absolutely. We serve customers in 30+ countries and handle export documentation, registration dossiers and logistics." },
 ];
 
+const DEFAULT_STATS = [
+  { value: "24/7", label: "Support" },
+  { value: "30+", label: "Countries" },
+  { value: "100%", label: "GMP compliant" },
+];
+
 export function FAQSection() {
   const { data } = useDocument<ContactInfo>(FIREBASE_COLLECTIONS.contact, DOC_IDS.contact);
+  const { data: home } = useDocument<HomeContent>(FIREBASE_COLLECTIONS.home, DOC_IDS.home);
   const faq = data?.faq?.length ? data.faq : DEFAULT_FAQ;
+  const stats = home?.statsSection?.items?.filter((s) => s.value || s.label).length
+    ? home.statsSection.items.filter((s) => s.value || s.label)
+    : DEFAULT_STATS;
 
   if (!faq.length) return null;
 
@@ -25,16 +35,12 @@ export function FAQSection() {
             <div>
               <SectionHeading
                 align="left"
-                eyebrow="FAQ"
-                title="Frequently asked questions"
-                description="Quick answers to the questions we hear most often. Don't see yours? Reach out anytime."
+                eyebrow={home?.statsSection?.eyebrow || "FAQ"}
+                title={home?.statsSection?.title || "Frequently asked questions"}
+                description={home?.statsSection?.description || "Quick answers to the questions we hear most often. Don't see yours? Reach out anytime."}
               />
               <div className="mt-8 grid grid-cols-3 gap-4">
-                {[
-                  { value: "24/7", label: "Support" },
-                  { value: "30+", label: "Countries" },
-                  { value: "100%", label: "GMP compliant" },
-                ].map((s) => (
+                {stats.map((s) => (
                   <div key={s.label} className="rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-soft dark:border-slate-800 dark:bg-slate-900">
                     <p className="font-display text-2xl font-extrabold text-primary-600 dark:text-primary-400">{s.value}</p>
                     <p className="mt-1 text-xs font-medium text-slate-400">{s.label}</p>

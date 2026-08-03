@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/lib/cn";
+import { logError } from "@/lib/logger";
 
 const EMPTY = { name: "", description: "", image: { url: "" }, active: true, order: 0, seo: { title: "", description: "" } };
 
@@ -51,7 +52,7 @@ export function CategoriesAdminPage() {
       }
       reset();
     } catch (err) {
-      console.error(err);
+      logError("Failed to save category", err);
       toast("Failed to save category", "error");
     } finally {
       setSaving(false);
@@ -65,7 +66,7 @@ export function CategoriesAdminPage() {
       await categoryService.remove(deleteTarget.id);
       toast("Category deleted", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete category", err);
       toast("Failed to delete category", "error");
     } finally {
       setDeleting(false);

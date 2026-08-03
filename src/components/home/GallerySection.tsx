@@ -4,21 +4,25 @@ import type { GalleryItem } from "@/types";
 import { SectionHeading, SectionShell } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { ResponsiveImage } from "@/components/ui/ResponsiveImage";
+import { useSettings } from "@/context/SettingsContext";
 
 export function GallerySection() {
   const { data: gallery } = useCollection<GalleryItem>(FIREBASE_COLLECTIONS.gallery);
+  const { sections } = useSettings();
   const items = gallery.filter((g) => g.active !== false).slice(0, 6);
 
   if (items.length === 0) return null;
+
+  const copy = sections["home.gallery"];
 
   return (
     <section className="py-20 lg:py-28">
       <SectionShell>
         <Reveal>
           <SectionHeading
-            eyebrow="Inside our world"
-            title="Life at our facilities"
-            description="A glimpse into our manufacturing plants, R&D labs and quality control centres."
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            description={copy.description}
           />
         </Reveal>
         <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-5">

@@ -21,6 +21,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { initializeApp, cert, getApps, type App } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { DEFAULT_SECTIONS, DEFAULT_FOOTER_BADGES } from "@/lib/sections";
 
 function loadEnvFile(path: string) {
   if (!existsSync(path)) return;
@@ -51,6 +52,15 @@ function setupApp(): { db: Firestore; app: App } {
   return { db: getFirestore(app), app };
 }
 
+async function docExists(db: Firestore, col: string, docId: string): Promise<boolean> {
+  return (await db.collection(col).doc(docId).get()).exists;
+}
+
+async function collectionHasDocs(db: Firestore, col: string): Promise<boolean> {
+  const snap = await db.collection(col).limit(1).get();
+  return !snap.empty;
+}
+
 async function main() {
   loadEnvFile(resolve(process.cwd(), ".env.local"));
   loadEnvFile(resolve(process.cwd(), ".env"));
@@ -63,9 +73,13 @@ async function main() {
   console.log("Seeding Firestore…");
 
   // ---- Settings (brand + admin access) ------------------------------
-  await db.collection("settings").doc("site").set({
+  if (await docExists(db, "settings", "site")) {
+    console.log("  = settings/site exists — skipping (keep your admin UID & edits)");
+  } else {
+    await db.collection("settings").doc("site").set({
     brandName: "Derm Shine Pharmaceuticals",
     tagline: "Innovation · Quality · Trust · Better Healthcare",
+    topBarText: "Trusted by 4,000+ pharmacies across Nepal",
     logoUrl: "",
     faviconUrl: "",
     admins: adminUid ? [adminUid] : [],
@@ -95,13 +109,26 @@ async function main() {
       about: "A Nepal-based pharmaceutical and dermaceutical company delivering quality medicines and clinically proven skin care, trusted by doctors, distributors and 4,000+ pharmacies across Nepal.",
       showNewsletter: true,
       copyrightText: "",
+      badges: DEFAULT_FOOTER_BADGES,
     },
+    currency: { code: "NPR", symbol: "Rs." },
+    productHighlights: [
+      { icon: "shield", label: "GMP certified", sub: "WHO-GMP" },
+      { icon: "flask", label: "Tested", sub: "Dermatologically" },
+      { icon: "clock", label: "Shelf life", sub: "24 months" },
+    ],
+    sections: DEFAULT_SECTIONS,
+    pageBanners: {},
     ...stamp,
-  });
-  console.log("  ✓ settings/site");
+    });
+    console.log("  ✓ settings/site");
+  }
 
   // ---- Contact page --------------------------------------------------
-  await db.collection("contact").doc("info").set({
+  if (await docExists(db, "contact", "info")) {
+    console.log("  = contact/info exists — skipping (keep your edits)");
+  } else {
+    await db.collection("contact").doc("info").set({
     heading: "Get in touch",
     subheading: "Partnerships, distribution, orders or general queries — our team is happy to help.",
     address: "Kathmandu, Nepal (with regional presence across Pokhara, Chitwan, Hetauda, Janakpur, Butwal and Nepalgunj)",
@@ -121,11 +148,15 @@ async function main() {
       { id: "f3", question: "Do you take direct orders from pharmacies?", answer: "Yes — write to us with your requirements and our sales team will arrange supply through the nearest distributor." },
     ],
     ...stamp,
-  });
-  console.log("  ✓ contact/info");
+    });
+    console.log("  ✓ contact/info");
+  }
 
   // ---- About page ----------------------------------------------------
-  await db.collection("about").doc("content").set({
+  if (await docExists(db, "about", "content")) {
+    console.log("  = about/content exists — skipping (keep your edits)");
+  } else {
+    await db.collection("about").doc("content").set({
     story: {
       heading: "Welcome to Derm Shine Pharmaceuticals Pvt. Ltd.",
       paragraphs: [
@@ -228,8 +259,46 @@ async function main() {
     },
     team: [],
     ...stamp,
-  });
-  console.log("  ✓ about/content");
+    });
+    console.log("  ✓ about/content");
+  }
+
+  // ---- Home page ------------------------------------------------------
+  if (await docExists(db, "home", "content")) {
+    console.log("  = home/content exists — skipping (keep your edits)");
+  } else {
+    await db.collection("home").doc("content").set({
+    companyOverview: {
+      badgeValue: "20+",
+      badgeLabel: "Years of excellence",
+      eyebrow: "",
+      heading: "Where science meets care",
+      paragraphs: [
+        `Derm Shine Pharmaceuticals is a GMP-certified pharmaceutical and skincare company on a mission to make world-class healthcare accessible.`,
+        `From research laboratories to manufacturing plants, every product we ship is the result of rigorous science, uncompromising quality control and genuine care for people.`,
+      ],
+      points: [
+        "WHO-GMP certified manufacturing facilities",
+        "Dermatologically tested skincare range",
+        "Exports to 30+ countries worldwide",
+        "In-house R&D and quality control labs",
+      ],
+      ctaText: "Discover our story",
+    },
+    statsSection: {
+      eyebrow: "FAQ",
+      title: "Frequently asked questions",
+      description: "Quick answers to the questions we hear most often. Don't see yours? Reach out anytime.",
+      items: [
+        { value: "24/7", label: "Support" },
+        { value: "30+", label: "Countries" },
+        { value: "100%", label: "GMP compliant" },
+      ],
+    },
+    ...stamp,
+    });
+    console.log("  ✓ home/content");
+  }
 
   // ---- Categories ----------------------------------------------------
   const cats = [
@@ -239,18 +308,28 @@ async function main() {
     { name: "Cosmetics", slug: "cosmetics", description: "Cosmetics and daily beauty essentials." },
   ];
   const catRefs: Record<string, string> = {};
-  for (const [i, c] of cats.entries()) {
-    const ref = db.collection("categories").doc();
-    await ref.set({ ...c, image: { url: "" }, seo: { title: "", description: "" }, active: true, order: i, ...stamp });
-    catRefs[c.name] = ref.id;
+  {
+    const existingCats = await db.collection("categories").get();
+    existingCats.forEach((d) => {
+      const name = d.data().name as string;
+      if (name && !catRefs[name]) catRefs[name] = d.id;
+    });
+    let created = 0;
+    for (const [i, c] of cats.entries()) {
+      if (catRefs[c.name]) continue;
+      const ref = await db.collection("categories").add({ ...c, image: { url: "" }, seo: { title: "", description: "" }, active: true, order: i, ...stamp });
+      catRefs[c.name] = ref.id;
+      created++;
+    }
+    console.log(created ? `  ✓ categories (created ${created} missing)` : "  = categories already seeded — reused existing");
   }
-  console.log("  ✓ categories");
 
   // ---- Products ------------------------------------------------------
   const products = [
     {
       name: "Dermaclear Anti-Acne Gel",
       category: "Dermatology & Skin Care",
+      price: 450,
       short: "Clinically proven gel that clears acne in 2 weeks.",
       long: "Dermaclear is a dermatologist-recommended gel for mild to moderate acne. Its niacinamide and salicylic acid formula unclogs pores, reduces redness and prevents future breakouts.",
       features: ["Clinically tested formula", "Non-comedogenic", "Dermatologist approved"],
@@ -262,6 +341,7 @@ async function main() {
     {
       name: "DermaShield Sunscreen SPF 50+",
       category: "Dermatology & Skin Care",
+      price: 850,
       short: "Broad-spectrum sunscreen that protects and nourishes.",
       long: "DermaShield combines broad-spectrum SPF 50+ protection with skin-nourishing actives, guarding against UV damage while keeping skin comfortable throughout the day.",
       features: ["SPF 50+ broad spectrum", "Sweat & water resistant", "Non-greasy finish"],
@@ -273,6 +353,7 @@ async function main() {
     {
       name: "VitBoost Multivitamin",
       category: "OTC & Wellness",
+      price: 950,
       short: "Daily A–Z multivitamin for complete nutritional support.",
       long: "VitBoost delivers 23 essential vitamins and minerals in one daily tablet, supporting immunity, energy and overall wellbeing for adults.",
       features: ["23 essential nutrients", "Slow-release formula", "Suitable for daily use"],
@@ -282,38 +363,49 @@ async function main() {
       precautions: ["Do not exceed the stated dose", "Consult a doctor if pregnant"],
     },
   ];
-  for (const [i, p] of products.entries()) {
-    const ref = db.collection("products").doc();
-    await ref.set({
-      name: p.name,
-      slug: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-      shortDescription: p.short,
-      longDescription: p.long,
-      categoryId: catRefs[p.category],
-      categoryName: p.category,
-      categorySlug: p.category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      features: p.features,
-      ingredients: p.ingredients,
-      benefits: p.benefits,
-      precautions: p.precautions,
-      usage: p.usage,
-      mainImage: { url: "" },
-      gallery: [],
-      brochure: null,
-      video: null,
-      status: "active",
-      featured: i === 0,
-      order: i,
-      tags: [],
-      metaTitle: "",
-      metaDescription: "",
-      ...stamp,
-    });
+  {
+    const existingSlugs = new Set((await db.collection("products").get()).docs.map((d) => d.data().slug as string));
+    let created = 0;
+    for (const [i, p] of products.entries()) {
+      const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (existingSlugs.has(slug)) continue;
+      const ref = db.collection("products").doc();
+      await ref.set({
+        name: p.name,
+        slug,
+        shortDescription: p.short,
+        longDescription: p.long,
+        categoryId: catRefs[p.category],
+        categoryName: p.category,
+        categorySlug: p.category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        features: p.features,
+        ingredients: p.ingredients,
+        benefits: p.benefits,
+        precautions: p.precautions,
+        usage: p.usage,
+        mainImage: { url: "" },
+        gallery: [],
+        brochure: null,
+        video: null,
+        status: "active",
+        featured: i === 0,
+        order: i,
+        price: p.price,
+        tags: [],
+        metaTitle: "",
+        metaDescription: "",
+        ...stamp,
+      });
+      created++;
+    }
+    console.log(created ? `  ✓ products (created ${created} missing)` : "  = products already seeded — skipped");
   }
-  console.log("  ✓ products");
 
   // ---- Hero slides ---------------------------------------------------
-  await db.collection("heroSlides").add({
+  if (await collectionHasDocs(db, "heroSlides")) {
+    console.log("  = heroSlides already seeded — skipped");
+  } else {
+    await db.collection("heroSlides").add({
     heading: "Science of Healthy Skin",
     subheading: "A Nepalese pharma & dermaceutical company",
     description: "Quality medicines and clinically proven skin care — trusted by doctors, distributors and 4,000+ pharmacies across Nepal.",
@@ -329,10 +421,14 @@ async function main() {
     order: 0,
     ...stamp,
   });
-  console.log("  ✓ heroSlides");
+    console.log("  ✓ heroSlides");
+  }
 
   // ---- Testimonials --------------------------------------------------
-  await db.collection("testimonials").add({
+  if (await collectionHasDocs(db, "testimonials")) {
+    console.log("  = testimonials already seeded — skipped");
+  } else {
+    await db.collection("testimonials").add({
     name: "Ramesh Shrestha",
     designation: "Proprietor",
     company: "A-One Medical Hall, Kathmandu",
@@ -343,7 +439,7 @@ async function main() {
     order: 0,
     ...stamp,
   });
-  await db.collection("testimonials").add({
+    await db.collection("testimonials").add({
     name: "Dr. Suman Karki",
     designation: "Dermatologist",
     company: "Karki Skin Clinic",
@@ -354,10 +450,14 @@ async function main() {
     order: 1,
     ...stamp,
   });
-  console.log("  ✓ testimonials");
+    console.log("  ✓ testimonials");
+  }
 
   // ---- Certificates --------------------------------------------------
-  await db.collection("certificates").add({
+  if (await collectionHasDocs(db, "certificates")) {
+    console.log("  = certificates already seeded — skipped");
+  } else {
+    await db.collection("certificates").add({
     title: "ISO 9001:2015",
     issuer: "Certification Body",
     year: "2024",
@@ -377,17 +477,26 @@ async function main() {
     order: 1,
     ...stamp,
   });
-  console.log("  ✓ certificates");
+    console.log("  ✓ certificates");
+  }
 
   // ---- Clients -------------------------------------------------------
-  await db.collection("clients").add({ name: "A-One Medical Hall", logo: { url: "" }, website: "", active: true, order: 0, ...stamp });
-  await db.collection("clients").add({ name: "National Distributors Pvt. Ltd.", logo: { url: "" }, website: "", active: true, order: 1, ...stamp });
-  console.log("  ✓ clients");
+  if (await collectionHasDocs(db, "clients")) {
+    console.log("  = clients already seeded — skipped");
+  } else {
+    await db.collection("clients").add({ name: "A-One Medical Hall", logo: { url: "" }, website: "", active: true, order: 0, ...stamp });
+    await db.collection("clients").add({ name: "National Distributors Pvt. Ltd.", logo: { url: "" }, website: "", active: true, order: 1, ...stamp });
+    console.log("  ✓ clients");
+  }
 
   // ---- Gallery -------------------------------------------------------
-  await db.collection("gallery").add({ title: "Our manufacturing facility", image: { url: "" }, caption: "", active: true, order: 0, ...stamp });
-  await db.collection("gallery").add({ title: "R&D laboratory", image: { url: "" }, caption: "", active: true, order: 1, ...stamp });
-  console.log("  ✓ gallery");
+  if (await collectionHasDocs(db, "gallery")) {
+    console.log("  = gallery already seeded — skipped");
+  } else {
+    await db.collection("gallery").add({ title: "Our manufacturing facility", image: { url: "" }, caption: "", active: true, order: 0, ...stamp });
+    await db.collection("gallery").add({ title: "R&D laboratory", image: { url: "" }, caption: "", active: true, order: 1, ...stamp });
+    console.log("  ✓ gallery");
+  }
 
   console.log("\nSeed complete.");
   console.log(adminUid ? `Admin UID ${adminUid} was granted access.` : "No admin UID set — add one in the Firebase Console under settings/site → admins.");

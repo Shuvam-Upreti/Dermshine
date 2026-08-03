@@ -10,24 +10,37 @@ import { cn } from "@/lib/cn";
 import { useSettings } from "@/context/SettingsContext";
 
 function FallbackHero() {
-  const { brandName, tagline } = useSettings();
+  const { brandName, tagline, sections, pageBanners } = useSettings();
+  const copy = sections["home.hero"];
+  const banner = pageBanners["home"];
+  const hasMedia = Boolean(banner?.video?.url || banner?.image?.url);
   return (
     <section className="relative h-[86vh] min-h-[540px] w-full overflow-hidden bg-gradient-to-br from-primary-700 via-primary-600 to-teal-600">
+      {banner?.video?.url ? (
+        <video src={banner.video.url} poster={banner.image?.url} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+      ) : banner?.image?.url ? (
+        <img src={banner.image.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
+      {hasMedia && <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-900/40" />}
       <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -left-20 h-[28rem] w-[28rem] rounded-full bg-mint-400/20 blur-3xl" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_80%_at_50%_120%,rgba(255,255,255,0.16),transparent)]" />
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <div className="max-w-2xl">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
-            Made in Nepal
-          </span>
+          {copy.eyebrow && (
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+              {copy.eyebrow}
+            </span>
+          )}
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-teal-300">{tagline}</p>
           <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Better Healthcare for Every Nepali Family
+            {copy.title}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
-            Pharmaceutical, dermaceutical, dermatology, skincare, haircare, nutritional and wellness products — trusted by doctors, distributors and 4,000+ pharmacies across Nepal.
-          </p>
+          {copy.description && (
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              {copy.description}
+            </p>
+          )}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               to="/products"
@@ -118,7 +131,7 @@ export function HeroSlider() {
       </AnimatePresence>
 
       {/* Content */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 pt-28 sm:px-6 lg:px-8 lg:pt-36">
         <div className="max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div

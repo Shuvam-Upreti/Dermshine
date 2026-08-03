@@ -32,7 +32,7 @@ const FILTERS = [
 
 export function AnnouncementsPage() {
   const { data: announcements } = useCollection<Announcement>(FIREBASE_COLLECTIONS.announcements);
-  const { brandName } = useSettings();
+  const { brandName, sections, pageBanners } = useSettings();
   const [filter, setFilter] = useState<string>("all");
 
   useSeo({
@@ -57,9 +57,10 @@ export function AnnouncementsPage() {
   return (
     <>
       <PageHero
-        title="Announcements"
-        subtitle="New launches, events, offers and company news — straight from the source."
+        title={sections["pages.announcements"].title}
+        subtitle={sections["pages.announcements"].description}
         breadcrumb={[{ label: "Announcements" }]}
+        media={pageBanners["announcements"]}
       />
 
       <section className="py-14 lg:py-20">

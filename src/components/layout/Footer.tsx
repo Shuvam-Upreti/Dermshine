@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Twitter, Instagram, Linkedin, Youtube, MessageCircle, Mail, Phone, MapPin, Clock, ShieldCheck, FlaskConical, Leaf } from "lucide-react";
+import { Facebook, Twitter, Instagram, Linkedin, Youtube, MessageCircle, Mail, Phone, MapPin, Clock, ShieldCheck, FlaskConical, Leaf, Award, CheckCircle2 } from "lucide-react";
 import { useSettings } from "@/context/SettingsContext";
 import { useCollection } from "@/hooks/useFirestore";
 import { FIREBASE_COLLECTIONS } from "@/config/firebase";
@@ -15,8 +15,16 @@ const SOCIAL_ICONS: Record<string, typeof Facebook> = {
   whatsapp: MessageCircle,
 };
 
+const BADGE_ICONS: Record<string, typeof ShieldCheck> = {
+  shield: ShieldCheck,
+  leaf: Leaf,
+  flask: FlaskConical,
+  award: Award,
+  check: CheckCircle2,
+};
+
 export function Footer() {
-  const { settings, brandName, tagline } = useSettings();
+  const { settings, brandName, tagline, footerBadges } = useSettings();
   const { data: products } = useCollection<Product>(FIREBASE_COLLECTIONS.products);
   const contact = settings?.contact;
 
@@ -49,13 +57,15 @@ export function Footer() {
           <p className="mt-4 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             {settings?.footer?.about || "A Nepal-based pharmaceutical and dermaceutical company delivering quality medicines and clinically proven skin care, trusted by doctors, distributors and pharmacies across Nepal."}
           </p>
-          <div className="mt-5 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-500/10 dark:text-primary-300">
-              <ShieldCheck className="h-3.5 w-3.5" /> GMP Certified
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
-              <Leaf className="h-3.5 w-3.5" /> Quality First
-            </span>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {footerBadges.map((b) => {
+              const Icon = BADGE_ICONS[b.icon] ?? ShieldCheck;
+              return (
+                <span key={b.id} className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-700 dark:bg-primary-500/10 dark:text-primary-300">
+                  <Icon className="h-3.5 w-3.5" /> {b.label}
+                </span>
+              );
+            })}
           </div>
         </div>
 

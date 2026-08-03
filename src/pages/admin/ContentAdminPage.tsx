@@ -16,6 +16,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { useToast } from "@/context/ToastContext";
 import { cn } from "@/lib/cn";
 import type { ContentBase } from "@/types";
+import { logError } from "@/lib/logger";
 
 type Service<T> = {
   create: (data: Omit<T, "id">) => Promise<T>;
@@ -71,7 +72,7 @@ function ContentManager<T extends ContentBase>({
       }
       reset();
     } catch (err) {
-      console.error(err);
+      logError("Failed to save content item", err);
       toast("Failed to save", "error");
     } finally {
       setSaving(false);
@@ -85,7 +86,7 @@ function ContentManager<T extends ContentBase>({
       await service.remove(deleteTarget.id);
       toast("Deleted", "success");
     } catch (err) {
-      console.error(err);
+      logError("Failed to delete content item", err);
       toast("Failed to delete", "error");
     } finally {
       setDeleting(false);
